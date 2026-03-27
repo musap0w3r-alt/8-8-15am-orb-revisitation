@@ -124,24 +124,20 @@ def process_price(ticker: str, price: float, ts: datetime):
         print(f"[{ticker}] ✅ Crossed MID DOWN @ {price:.2f}")
 
 
-async def main():
+def main():
     print(f"Starting ORB Alert | Tickers: {TICKERS}")
     send_telegram(f"✅ ORB Alert bot started!\nWatching: <b>{', '.join(TICKERS)}</b>\nORB window: 8:00–8:15am ET")
 
     stream = StockDataStream(API_KEY, API_SECRET)
 
-    async def on_bar(bar):
-        process_price(bar.symbol, float(bar.close), bar.timestamp)
-
     async def on_trade(trade):
         process_price(trade.symbol, float(trade.price), trade.timestamp)
 
-    # Subscribe to live trades for real-time tick data
     stream.subscribe_trades(on_trade, *TICKERS)
 
     print("Websocket connected. Listening for trades...")
-    await stream.run()
+    stream.run()
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    main()
